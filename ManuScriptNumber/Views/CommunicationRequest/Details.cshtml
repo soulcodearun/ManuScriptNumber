@@ -1,0 +1,160 @@
+﻿@model ManuScriptNumber.Models.CommunicationRequestViewModel
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center">
+            
+                <div class="text-end">
+                @if (Model.IsApproved == true)
+                {
+                    <div class="text-success fw-bold">Approved</div>
+                    <div class="fw-bold">@Model.ManuScriptNumber</div>
+                }
+                </div>
+
+            
+            <h3 class="mb-0">Communication Request Details</h3>
+            
+        </div>
+        <div class="card-body p-4">
+
+            <!-- General Info -->
+            <div class="row mb-3">
+                @* <div class="col-md-6">
+                    <strong>Title:</strong>@Html.Raw(@Model.Title)   
+                </div> *@
+                <div class="row mb-3 align-items-start">
+                    <strong>Title:</strong>
+                    <div class="col-md-12">
+                        <div class="border p-1 rounded bg-light">
+                            @Html.Raw(Model.Title)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <strong>Communicating Authors:</strong>
+                    <ul style="list-style-type:none">
+                        @foreach (var a in Model.CommunicatingAuthor)
+                        {
+                            <li>👤 @a.authorName [@a.authorType]</li>
+                        }
+                        
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Authors:</strong>
+                    <ul style="list-style-type:none; padding-left:0; margin-top:5px;">
+                        @foreach (var a in Model.AuthorList)
+                        {
+                            <li>👤 @a.authorName [@a.authorType]</li>
+                        }
+                        
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Journal:</strong> @Model.JournalName
+                </div>
+                <div class="col-md-6">
+                    <strong>Journal Type:</strong> @Model.JournalType
+                </div>
+                <div class="col-md-6 mb-2">
+                    <strong>Type of Paper:</strong> @Model.TypeOfPaper
+                </div>
+                <div class="col-md-6">
+                    <strong>Scienctific Auditor:</strong> @Model.SciAuditor
+                </div>
+                @* <div class="col-md-12 mt-3">
+                    <strong>Abstract:</strong>
+                    <div class="border p-2 rounded bg-light">
+                        @Html.Raw(Model.Abstract)
+                    </div>
+                </div> *@
+                <div class="row mb-3 align-items-start ">
+                    <strong>Abstract:</strong>
+                    <div class="col-md-12">
+                        <div class="border w-100 p-1 rounded bg-light">
+                            @Html.Raw(Model.Abstract)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <strong>ManuScriptFile:</strong> 
+                <a href="@Model.ManuScriptAttachment" target="_blank" class="btn btn-sm btn-outline-primary">View File</a>
+            </div>
+           
+            <!-- Author Contributions -->
+            <div class="mt-4">
+                <h4 class="fw-bold">Author Contributions</h4>
+                @if (Model.AuthorContributions != null && Model.AuthorContributions.Any())
+                {
+                    <table class="table table-bordered table-striped rounded bg-light">
+                        <thead class="table-primary">
+                            <tr>
+                                <th style="width:30%">Author</th>
+                                <th>Contribution</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var contrib in Model.AuthorContributions)
+                            {
+                                <tr>
+                                    <td>@contrib.Author?.Name</td>
+                                    <td>@Html.Raw(contrib.ContributionHtml)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p>No contributions available.</p>
+                }
+            </div>
+
+            <!-- Questions & Answers -->
+            <div class="mt-4">
+                <h4 class="fw-bold">Questions & Answers</h4>
+                <div class="row ">
+                    @for (int i = 0; i < (Model.QuestionAnswers?.Count ?? 0); i++)
+                    {
+                        <div class="col-md-6 mb-4">
+                            <div class="card p-3 shadow-sm bg-light">
+                                <p><strong>@Model.QuestionAnswers[i].QuestionText</strong></p>
+                                <p><strong>Answer:</strong> @Model.QuestionAnswers[i].Answer</p>
+
+                                @if (!string.IsNullOrEmpty(Model.QuestionAnswers[i].Attachment))
+                                {
+                                    <p>
+                                        <strong>Attachment:</strong>
+                                        <a href="@Model.QuestionAnswers[i].Attachment" target="_blank" class="btn btn-sm btn-outline-primary">View File</a>
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-4 text-center">
+                <a asp-action="Index" asp-controller="Home" class="btn btn-lg btn-secondary px-5">Back to List</a>
+                <!-- APPROVE BUTTON -->
+                @if (Model.IsApproved == false && User.Identity.Name == "2002")
+                {
+                <form asp-action="Approve" asp-controller="CommunicationRequest" asp-route-id="@Model.CommReqId" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-lg btn-success px-5 me-2" 
+                            onclick="return confirm('Approve this request?');">
+                        <i class="bi bi-check-circle"></i> Approve
+                    </button>
+                </form>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+

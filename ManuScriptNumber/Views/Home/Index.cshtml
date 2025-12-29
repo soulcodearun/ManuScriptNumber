@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+    bool isLoggedIn = User.Identity.IsAuthenticated;
+}
+<div class="text-center">
+    <h1 class="display-4">Welcome to CDRI</h1>
+   </div>
+@if (TempData["ShowLoginModal"] != null)
+{
+    <script>
+        $(document).ready(function () {
+            $('#loginModal').modal('show');
+        });
+    </script>
+}

@@ -1,0 +1,276 @@
+html {
+    font-size: 14px;
+}
+
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem White, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+}
+
+a {
+    text-decoration: none;
+}
+
+.bg {
+    background: linear-gradient(90deg, #002b5c, #00509e); /* Professional blue */
+}
+
+.bg-dark {
+    background-color: #001f3f; /* Subtle dark for contrast */
+}
+/* Custom theme colors */
+:root {
+    --bs-primary: #004085; /* Dark blue */
+    --bs-primary-rgb: 0, 64, 133;
+    --bs-secondary: #6c757d;
+    --bs-success: #198754;
+    --bs-info: #0dcaf0;
+    --bs-warning: #ffc107;
+    --bs-danger: #dc3545;
+    --light: #bbc0c4;
+}
+
+h1, h2, h3, h4, h5, h6, a {
+    font-family: 'Playfair Display', serif;
+}
+
+.navbar .nav-link,
+.navbar .dropdown-toggle {
+    color: black;
+    font-weight: 600;
+}
+
+    .navbar .nav-link:hover,
+    .navbar .dropdown-item:hover {
+        color: #ffc107 !important;
+        text-decoration: underline;
+    }
+
+.navbar-brand h4,
+.navbar-brand small {
+    color: white;
+}
+
+.text-white small {
+    font-size: 0.85rem;
+}
+
+/* Footer styling */
+footer.footer {
+    background: linear-gradient(90deg, #003366, #00509e);
+    padding: 15px 0;
+    font-size: 0.9rem;
+    color: white;
+    text-align: center;
+    border-top: 1px solid #dee2e6;
+    line-height: 10px !important;
+}
+
+/* Content spacing */
+main[role="main"] {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* Card hover effect */
+.card {
+    transition: box-shadow 0.3s ease;
+}
+
+    .card:hover {
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+    .btn-primary:hover, .btn-primary:focus {
+        background-color: #002752;
+        border-color: #002752;
+    }
+
+/* Responsive logo */
+.navbar-brand img {
+    max-height: 45px;
+    margin-right: 0.5rem;
+}
+/* Add to site.css or inside <style> in _Layout.cshtml */
+
+.transition-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 1rem;
+}
+
+    .transition-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+/* Sync with navbar theme */
+.card-title {
+    font-weight: 600;
+    color: #0d6efd; /* Bootstrap primary */
+}
+
+.card-text {
+    color: #6c757d;
+}
+
+.logoarea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    text-align: center;
+}
+
+.modal-header.bg-primary {
+    background-color: #0d6efd !important;
+}
+
+img.topLogoImg-1 {
+    margin-right: 50px;
+}
+
+.logoarea img {
+    width: 100px;
+    margin-right: 10px;
+    margin-bottom: 5px;
+    background: #fff;
+    height: 100px;
+    border-radius: 50%;
+    padding: 2px;
+    object-fit: contain;
+}
+
+.toserBox {
+    position: absolute;
+    right: 20px;
+    top: 50px;
+}
+
+p.top-logoHeading span {
+    font-size: 30px;
+}
+
+.logoarea p {
+    color: #000;
+    margin: 0px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 30px;
+}
+/*++++++++=================*/
+/**
+    slide images after 2 sec
+    
+*/
+.slideshow-container {
+    width: 80%;
+    max-width: 80%;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.slideshow {
+    width: 100%;
+    height: 600px; /* Reduced height */
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.slide-image {
+    width: 100%;
+    height: 100%;
+    object-fit: fill; /* Makes it full banner-style */
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+    z-index: 0;
+}
+
+    .slide-image.active {
+        opacity: 1;
+        z-index: 1;
+    }
+
+
+.prev, .next {
+    position: absolute;
+    top: 15rem; /* Move to top */
+    transform: translateY(0); /* Remove vertical center transform */
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 6px 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    cursor: pointer;
+    user-select: none;
+    z-index: 10;
+}
+
+.prev {
+    left: 20px;
+}
+
+.next {
+    right: 20px;
+}
+
+    .prev:hover, .next:hover {
+        background-color: rgba(0, 0, 0, 0.7);
+    }
+
+.slideshow:hover .prev,
+.slideshow:hover .next {
+    opacity: 1;
+}
+
+.prev, .next {
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+}
+
+.dots-container {
+    text-align: center;
+}
+
+.dot {
+    height: 12px;
+    width: 12px;
+    margin: 0 4px;
+    background-color: #bbb;
+    border-radius: 50%;
+    display: inline-block;
+    transition: background-color 0.3s;
+    cursor: pointer;
+}
+
+    .dot.active {
+        background-color: #007bff;
+    }

@@ -1,0 +1,52 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model List<ManuScriptNumber.Models.CommunicationRequest>
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center">
+            <h3 class="mb-0">Your Submitted Communication Requests</h3>
+        </div>
+        <div class="card-body">
+            <div class="mb-2 d-flex justify-content-between align-items-center">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ManuScript No.</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Created On</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var req in ViewBag.UserRequests)
+                        {
+                            <tr>
+                                <td>@req.CommReqId</td>
+                                <td>@req.ManuScriptNumber</td>
+                                <td>@Html.Raw(req.Title)</td>
+                                <td>@(req.IsApproved ? "Approved" : "Pending")</td>
+                                <td>@req.CreatedDate?.ToString("dd-MMM-yyyy")</td>
+                                <td>
+                                    <a asp-action="Details" asp-controller="CommunicationRequest" asp-route-id="@req.CommReqId" class="btn btn-sm btn-info me-1 text-white">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                       
+                    </tbody>
+                    
+                </table>
+               
+            </div>
+        </div>
+        <div class="m-4  text-center">
+            <a asp-action="Index" asp-controller="Home" class="btn btn-lg btn-secondary px-5">Back to Homepage</a>
+        </div>
+    </div>
+</div>

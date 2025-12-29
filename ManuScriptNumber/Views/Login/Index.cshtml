@@ -1,0 +1,62 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@model ManuScriptNumber.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="loginModalLabel">User Login</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Index" asp-controller="Login" method="post" class="p-2">
+                    <div class="form-group mb-3">
+                        <label asp-for="UserIdentifier">Email</label>
+                        <input asp-for="UserIdentifier" class="form-control" placeholder="Enter your Email" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Password">Password</label>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Enter your password" required />
+                    </div>
+
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <p>@error.ErrorMessage</p>
+                            }
+                        </div>
+                    }
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <a asp-action="Register" asp-controller="User">Don't have an account? Join Now</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+@if (TempData["ShowLoginModal"] != null)
+{
+    <script>
+        $(document).ready(function () {
+            $("#loginModal").modal("show");
+        });
+    </script>
+}

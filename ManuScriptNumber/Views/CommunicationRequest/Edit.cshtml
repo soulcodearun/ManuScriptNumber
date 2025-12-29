@@ -1,0 +1,321 @@
+﻿@model ManuScriptNumber.Models.CommunicationRequestViewModel
+@{
+    Layout = "_Layout";
+}
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center">
+            <h3>Edit Communication Request</h3>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <div class="row">
+                    <input type="hidden" asp-for="CommReqId" />
+
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Title" class="form-label fw-bold"></label>
+                        <div id="quillTitle" style="height: 50px;">@Html.Raw(Model.Title)</div>
+                        <input type="hidden" asp-for="Title" id="TitleHtml" name="Title" value="@Model.Title" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Communicating Authors</label><br />
+                        <p>[NOTE: Communicating Author must be a part of Author]</p>
+
+                        <select asp-for="MainAuthor"
+                                asp-items="Model.Authors"
+                                multiple="multiple"
+                                class="form-control"
+                                id="mainAuthorsDropdown">
+                        </select>
+
+                        <!-- For JSON after user edits -->
+                        <input type="hidden" id="mainAuthorsJson" name="MainAuthorTypesJson" />
+                        @* <input type="hidden" id="MainAuthorTypesJson" name="MainAuthorTypesJson" value='@Html.Raw(Model.MainAuthorTypesJson)' /> *@
+                        <span asp-validation-for="MainAuthor" class="text-danger"></span>
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SelectedAuthorIds" class="form-label fw-bold">Authors</label>
+                        
+                        <select asp-for="SelectedAuthorIds"
+                                id="authorsDropdown"
+                                asp-items="Model.Authors"
+                                multiple="multiple"
+                                class="form-control">
+                        </select>
+
+                        <!-- For JSON after user edits -->
+                        <input type="hidden" id="AuthorListTypesJson" name="AuthorListTypesJson" value='@Html.Raw(Model.AuthorListTypesJson)' />
+
+                        <div>
+                            <label class="form-label fw-bold d-block">Selected Authors</label>
+
+                            <table class="table table-sm table-bordered table-striped align-middle shadow-sm">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th style="width:40%">Name</th>
+                                        <th style="width:40%">Author Type</th>
+                                        <th style="width:20%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="selectedAuthorsTableBody">
+                                    @for (int i = 0; i < Model.AuthorList.Count; i++)
+                                    {
+                                        var a = Model.AuthorList[i];
+                                        <tr data-id="@a.authorId">
+                                            <td>
+                                                @Model.Authors.First(x => x.Value == a.authorId.ToString()).Text
+                                            </td>
+
+                                            <td>
+                                                <select name="AuthorList[@i].AuthorType"
+                                                        class="form-select authorTypeSelect"
+                                                        data-id="@a.authorId">
+                                                    <option value="First" selected="@(a.authorType == "First")">First</option>
+                                                    <option value="Co-Author" selected="@(a.authorType == "Co-Author")">Co-Author</option>
+                                                    <option value="Corresponding" selected="@(a.authorType == "Corresponding")">Corresponding</option>
+                                                </select>
+
+                                                <input type="hidden"
+                                                       name="AuthorList[@i].AuthorId"
+                                                       value="@a.authorId" />
+                                            </td>
+
+                                            <td>
+                                                <button type="button"
+                                                        class="btn btn-danger btn-sm removeAuthorBtn"
+                                                        data-id="@a.authorId">
+                                                    Remove
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+
+                            </table>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Abstract" class="form-label"></label>
+                        <div id="quillAbstract" style="height: 150px;">@Html.Raw(Model.Abstract)</div>
+                        <input type="hidden" id="AbstractHtml" name="Abstract" value="@Model.Abstract" />
+                        <span asp-validation-for="Abstract" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="JournalId" class="form-label fw-bold"></label>
+                        <select asp-for="JournalId" class="form-select" id="journalDropdown"
+                                asp-items="@(new SelectList(Model.Journals, "JournalId", "JournalName"))">
+                            <option value="">-- Select Journal --</option>
+                        </select>
+                        <input type="hidden" asp-for="JournalName" id="journalName" />
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="JournalType" class="form-label fw-bold">Journal Type</label>
+                            <input asp-for="JournalType" class="form-control" id="journalType" readonly />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TypeOfPaper" class="form-label fw-bold">Type Of Paper</label>
+                            <select asp-for="TypeOfPaper" class="form-control" id="typeOfPaper">
+                                <option value="">-- Select Type --</option>
+                                <option value="Review Paper">Review Paper</option>
+                                <option value="Article">Article</option>
+                                <option value="Research Paper">Research Paper</option>
+                                <option value="Book Chapter">Book Chapter</option>
+                                <option value="Case Study">Case Study</option>
+                                <option value="Conference Proceeding">Conference Proceeding</option>
+                            </select>
+                            <span asp-validation-for="TypeOfPaper" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Scientific Auditor</label>
+
+                        <select asp-for="SciAuditor" asp-items="Model.Authors" class="form-select" id="sciAuditorDropdown">
+                            <option value="">-- Select SciAuditor --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+
+                        <div class="form-group col-md-6 mb-3">
+                            <label asp-for="ManuScriptFile" class="form-label fw-bold"></label>
+                            @* Upload new file option *@
+                            <input asp-for="ManuScriptFile" type="file" class="form-control" accept=".pdf" />
+                            @* Keep old file path if no new file uploaded *@
+                            <input type="hidden" asp-for="ManuScriptAttachment" />
+                            <span asp-validation-for="ManuScriptFile" class="text-danger"></span>
+                            @* Show currently uploaded file (if exists) *@
+                            @if (!string.IsNullOrEmpty(Model.ManuScriptAttachment))
+                            {
+                                <div class="mb-2">
+                                    <a href="@Model.ManuScriptAttachment" target="_blank">
+                                        View Current Manuscript
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    @* <div class="col-md-6 mb-3">
+                    <label asp-for="TypeOfPaper" class="form-label fw-bold">Type Of Paper</label>
+                    <input type="file" name="AttachmentFile" class="form-control mt-2" />
+                </div> *@
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Specific contribution of each author</label>
+
+                        <!-- Dropdown for selecting an author -->
+                        <select id="singleAuthorDropdown" class="form-select mb-2">
+                            <option value="">-- Select Author --</option>
+                            @foreach (var contribution in Model.AuthorContributions)
+                            {
+                                if (contribution.Author != null)
+                                {
+                                    <option value="@contribution.Author.AuthorId">
+                                        @contribution.Author.Name (@contribution.Author.Email)
+                                    </option>
+                                }
+                            }
+                        </select>
+
+                        <!-- Author Contribution Table -->
+                        <table class="table table-bordered table-striped" id="authorContributionTable">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th style="width: 10%; text-align: center;">Author</th>
+                                    <th style="width: 85%; text-align: center;">Contribution</th>
+                                    <th style="width: 5%; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.AuthorContributions != null && Model.AuthorContributions.Count > 0)
+                                {
+                                    @for (int i = 0; i < Model.AuthorContributions.Count; i++)
+                                    {
+                                        var contrib = Model.AuthorContributions[i];
+                                        <tr data-author-id="@contrib.AuthorId">
+                                            <td style="text-align:center; vertical-align:middle;">
+                                                @contrib.Author?.Name
+                                            </td>
+                                            <td>
+                                                <div id="quill-editor-@contrib.AuthorId" class="quill-editor" style="height:100px;">
+                                                    @Html.Raw(contrib.ContributionHtml)
+                                                </div>
+
+                                                <!-- Bind with correct dynamic index -->
+                                                <input type="hidden"
+                                                       class="contrib-id"
+                                                       name="AuthorContributions[@i].Id"
+                                                       value="@contrib.Id" />
+
+                                                <input type="hidden"
+                                                       class="contrib-authorId"
+                                                       name="AuthorContributions[@i].AuthorId"
+                                                       value="@contrib.AuthorId" />
+
+                                                <input type="hidden"
+                                                       class="contrib-html"
+                                                       name="AuthorContributions[@i].ContributionHtml"
+                                                       id="hidden-contribution-@contrib.AuthorId"
+                                                       value="@Html.Raw(contrib.ContributionHtml)" />
+
+                                                @* <input type="hidden" id="ExistingContributionsJson" value='@Html.Raw(Model.ContributionsJson)' /> *@
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <button type="button"
+                                                        class="btn btn-danger btn-sm remove-contribution"
+                                                        data-author-id="@contrib.AuthorId">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+
+                                }
+                            </tbody>
+                        </table>
+                        <span asp-validation-for="AuthorContributions" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr />
+                <h5>Questions and Answers</h5>
+                @for (int i = 0; i < Model.QuestionAnswers.Count; i++)
+                {
+                    <div class="border rounded p-2 mb-2">
+                        <label>@Model.QuestionAnswers[i].QuestionText</label>
+                        <select name="QuestionAnswers[@i].Answer" class="form-select">
+                            <option value="">-- Select --</option>
+                            <option value="Yes" selected="@(Model.QuestionAnswers[i].Answer == "Yes")">Yes</option>
+                            <option value="No" selected="@(Model.QuestionAnswers[i].Answer == "No")">No</option>
+                        </select>
+                        @if (i == 3)
+                        {
+                            <input type="file" name="QuestionAnswers[@i].AttachmentFile" class="form-control mt-2" />
+                            @if (!string.IsNullOrEmpty(Model.QuestionAnswers[i].Attachment))
+                            {
+                                <p class="mt-1">
+                                    Existing: <a href="@Model.QuestionAnswers[i].Attachment" target="_blank">View File</a>
+                                </p>
+                            }
+
+                        }
+                    </div>
+                }
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success px-5">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@* ++++++++++++++++++++++++++++++Modal++++++++++++++++++++++++++++++++++ *@
+<!-- +++++++++++++++++++ Add Author Modal +++++++++++++++++++ -->
+<!-- Author Type Selection Modal -->
+<div class="modal fade" id="authorTypeModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Select Author Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <select id="authorTypeDropdown" class="form-select">
+                    <option value="">-- Select --</option>
+                    <option value="First">First</option>
+                    <option value="Co-Author">Co-Author</option>
+                    <option value="Corresponding">Corresponding</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-primary"
+                        id="saveAuthorTypeBtn">
+                    Save
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    
+
+    <script src="~/js/communicationRequest-edit.js"></script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

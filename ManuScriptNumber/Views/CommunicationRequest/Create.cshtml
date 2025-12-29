@@ -1,0 +1,250 @@
+﻿@model ManuScriptNumber.Models.CommunicationRequestViewModel
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center">
+            <h3 class="mb-0">Request for Permission to communicate a paper for publication and allotment of CDRI Manuscript Number/ Communication Number</h3>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger"></div>
+
+                <div class="row">
+                   
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold" for="quillTitle">Title</label>
+                        <div id="quillTitle" style="height: 50px;"></div>
+                        <input type="hidden" asp-for="Title" id="TitleHtml" required />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Communicating Authors</label><br />
+                        <p>[NOTE: Communicating Author must be a part of Author ] </p>
+                        <select asp-for="MainAuthor"
+                                asp-items="Model.Authors"
+                                multiple="multiple"
+                                class="form-control "
+                                id="mainAuthorsDropdown">
+                        </select>
+                        <input type="hidden" id="mainAuthorsJson" name="MainAuthorTypesJson" />
+                        <span asp-validation-for="MainAuthor" class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SelectedAuthorIds" class="form-label fw-bold">Authors</label>
+                       
+                        <select asp-for="SelectedAuthorIds"
+                                id="authorsDropdown"
+                                asp-items="Model.Authors"
+                                multiple="multiple"
+                                class="form-control shadow-sm border-primary">
+                        </select>
+                        <input type="hidden" id="authorListJson" name="AuthorListTypesJson" />
+                        <div class="#">
+                            <label class="form-label fw-bold d-block">Selected Authors</label>
+                            <table class="table table-sm table-bordered table-striped align-middle shadow-sm">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th style="width:40%">Name</th>
+                                        <th style="width:40%">AuthorType</th>
+                                        <th style="width:20%">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="selectedAuthorsTableBody">
+                                    <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div> 
+                    <!-- Journal -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Journal</label>
+                        <select asp-for="JournalId"
+                                asp-items="@(new SelectList(Model.Journals ?? new List<Journal>(), "JournalId", "JournalName"))"
+                                class="form-control"
+                                id="journalDropdown"
+                                required>
+                            <option value="">-- Select Journal --</option>
+                        </select>
+
+
+                        <input type="hidden" asp-for="JournalName" id="journalName" />
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="JournalType" class="form-label fw-bold">Journal Type</label>
+                            <input asp-for="JournalType" class="form-control" id="journalType" readonly />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TypeOfPaper" class="form-label fw-bold">Type Of Paper</label>
+                            <select asp-for="TypeOfPaper" class="form-control" id="typeOfPaper">
+                                <option value="">-- Select Type --</option>
+                                <option value="Review Paper">Review Paper</option>
+                                <option value="Article">Article</option>
+                                <option value="Research Paper">Research Paper</option>
+                                <option value="Book Chapter">Book Chapter</option>
+                                <option value="Case Study">Case Study</option>
+                                <option value="Conference Proceeding">Conference Proceeding</option>
+                                <option value="Case Study">Letter</option>
+                            </select>
+                            <span asp-validation-for="TypeOfPaper" class="text-danger"></span>
+                        </div>
+                        @* <div class="col-md-6 mb-3">
+                            <label asp-for="TypeOfPaper" class="form-label fw-bold">Type Of Paper</label>
+                            <input asp-for="TypeOfPaper" class="form-control" id="typeOfPaper" readonly />
+                        </div> *@
+                    </div>
+                    <!-- Scientific Auditor -->
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Scientific Auditor</label>
+                       
+                        <select asp-for="SciAuditor"
+                                asp-items="@(Model.Authors ?? new List<SelectListItem>())"
+                                class="form-control"
+                                id="sciAuditorDropdown">
+                            <option value="">-- Select Author --</option>
+                        </select>
+                        <span asp-validation-for="SciAuditor" class="text-danger"></span>
+
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="ManuScriptFile" class="form-label fw-bold">ManuScriptFile<span class="text-danger">*</span></label>
+                        <input asp-for="ManuScriptFile" type="file" class="form-label" accept=".pdf" />
+                        <span asp-validation-for="ManuScriptFile" class="text-danger"></span>
+                    </div>
+                    
+                    <!-- Abstract -->
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label fw-bold" for="quillAbstract">Abstract</label>
+                        <div id="quillAbstract" style="height: 120px;"></div>
+                        <input type="hidden" asp-for="Abstract" id="AbstractHtml" required />
+                        <span asp-validation-for="Abstract" class="text-danger"></span>
+                    </div>
+
+                    <!-- Special Contribution -->
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label fw-bold">Specific contribution of each author</label>
+                        <select id="singleAuthorDropdown" class="form-select mb-2">
+                            <option value="">-- Select Author --</option>
+                        </select>
+
+                        <table class="table table-bordered table-striped" id="authorContributionTable">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th style="width: 10%; text-align: center;">Author</th>
+                                    <th style="width: 85%; text-align: center;">Contribution</th>
+                                    <th style="width: 5%; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                               
+                            </tbody>
+                        </table>
+                        <div id="quillContribution"></div>
+                        <input asp-for="AuthorContributions" type="hidden" id="ContributionHtml" name="ContributionHtml" /> 
+                        <span asp-validation-for="AuthorContributions" class="text-danger"></span>
+                        @* <input type="hidden" id="SpecificContributionOfAuthor" name="SpecificContributionOfAuthor" /> *@
+
+                    </div>
+                     
+                </div>
+
+                <h4 class="mt-2 fw-bold">Questions</h4>
+                <div class="row">
+                    @for (int i = 0; i < (Model.QuestionAnswers?.Count ?? 0); i++)
+                    {
+                        <div class="col-md-6 mb-4">
+                            <div class="card p-3 shadow-sm">
+                                <p>
+                                    <strong>
+                                        @Model.QuestionAnswers[i].QuestionText@if (i == 3)
+                                        {
+                                            <span class="text-danger">*</span>
+                                        }
+                                    </strong>
+                                </p>
+
+                                <input type="hidden" asp-for="QuestionAnswers[@i].QuestionId" required />
+
+                                <div class="form-check">
+                                    <input type="radio" asp-for="QuestionAnswers[@i].Answer" class="form-check-input" value="Yes"/>
+                                    <label class="form-check-label" name="question4">Yes</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="radio" asp-for="QuestionAnswers[@i].Answer" class="form-check-input" value="No" />
+                                    <label class="form-check-label" name="question4">No</label>
+                                    @if (i == 3)
+                                    {
+                                       
+                                        <div class="mt-2">
+                                            <label class="form-label">Attachment (PDF/JPG/PNG, max 1MB)</label>
+                                            <input asp-for="QuestionAnswers[@i].AttachmentFile" type="file"
+                                                   class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                                            <span asp-validation-for="QuestionAnswers[@i].AttachmentFile" class="text-danger"></span>
+                                        </div>
+                                        
+                                    }
+                                    
+                                </div>
+                                <span asp-validation-for="QuestionAnswers[@i].Answer" class="text-danger"></span>
+
+                                
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-lg btn-primary px-5"
+                            onclick="return confirm('Are you sure you want to submit your registration?');">
+                        Submit
+                    </button>
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-lg btn-secondary px-5">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@* ++++++++++++++++++++++++++++++Modal++++++++++++++++++++++++++++++++++ *@
+<!-- +++++++++++++++++++ Add Author Modal +++++++++++++++++++ -->
+<!-- Author Type Selection Modal -->
+<div class="modal fade" id="authorTypeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Select Author Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" id="selectedAuthorId" />
+
+                <label class="form-label fw-bold">Author Type</label>
+                <select class="form-control" id="authorTypeDropdown">
+                    <option value="">-- Select Type --</option>
+                    <option value="Main Author">Main Author</option>
+                    <option value="Co-Author">Co-Author</option>
+                    <option value="Corresponding Author">Corresponding Author</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="saveAuthorTypeBtn">Save</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+@section script {
+    <script src="~/js/Script.js" asp-append-version="true"></script>
+   
+}
+
+  
+
+
+
+

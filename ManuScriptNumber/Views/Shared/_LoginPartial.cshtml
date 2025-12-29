@@ -1,0 +1,135 @@
+﻿@model ManuScriptNumber.Models.LoginViewModel
+
+<!-- 🔹 Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="loginModalLabel">Alumni Portal Login</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-controller="Login" asp-action="Index" method="post">
+                    <div class="mb-3">
+                        <label asp-for="UserIdentifier" class="form-label">Enter your Email</label>
+                        <input asp-for="UserIdentifier" class="form-control" placeholder="Enter your Email" required />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Enter your password" required />
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <p>@error.ErrorMessage</p>
+                            }
+                        </div>
+                    }
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <a asp-action="Register" asp-controller="User"> Don't have an account? Join Now</a> |
+                        <a href="javascript:void(0);"
+                           id="openForgotPassword">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="forgotPasswordModalLabel">Reset Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="SendPasswordResetLink" asp-controller="Login" method="post" class="p-2">
+
+                    <div class="form-group mb-3">
+                        <label for="emailReset">Registered Email</label>
+                        <input name="email" id="emailReset" type="email" class="form-control" placeholder="Enter your registered Email ID" required />
+                    </div>
+                    <div class="d-grid">
+                        <button id="sendLinkBtn" type="submit" class="btn btn-warning text-white" disabled>Send Reset Link</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+        document.getElementById("openForgotPassword").addEventListener("click", function () {
+        var loginModal = bootstrap.Modal.getInstance(document.getElementById("loginModal"));
+        if (loginModal) {
+            loginModal.hide();
+        }
+
+        setTimeout(function () {
+            var forgotModal = new bootstrap.Modal(document.getElementById("forgotPasswordModal"));
+            forgotModal.show();
+        }, 500);
+    });
+
+
+       document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("emailReset").addEventListener("blur", function () {
+            let email = this.value;
+            let sendBtn = document.getElementById("sendLinkBtn");
+
+            if (email) {
+                fetch(`/Login/CheckEmailExists?email=${encodeURIComponent(email)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.exists) {
+                            sendBtn.disabled = false;
+                        } else {
+                            sendBtn.disabled = true;
+                            alert("Please enter a registered Email ID.");
+                        }
+                    })
+                    .catch(err => console.error(err));
+            }
+        });
+    });
+
+</script>
+
+
+<!-- 🔹 Forgot Password Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="forgotPasswordModalLabel">Reset Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="SendPasswordResetLink" asp-controller="Account" method="post" class="p-2">
+                    <div class="form-group mb-3">
+                        <label for="userIdReset">User ID</label>
+                        <input name="userId" id="UserIdReset" class="form-control" placeholder="Enter your User ID" required />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="emailReset">Registered Email</label>
+                        <input name="email" id="emailReset" type="email" class="form-control" placeholder="Enter your email" required />
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-warning text-white">Send Reset Link</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
